@@ -1,4 +1,4 @@
-/* Mapa simulado independiente de las estadísticas reales. */
+/* Mapa de proyección del PMV, independiente de las estadísticas reales. */
 (() => {
   'use strict';
   const CONFIG = Object.freeze({
@@ -28,7 +28,7 @@
     let loaded = false, failed = false;
     const timer = window.setTimeout(() => { if (!loaded) { status.hidden = false; status.textContent = 'El fondo está tardando en cargar. Comprueba la conexión; las estadísticas siguen disponibles.'; } }, 12000);
     tiles.on('tileload', () => { loaded = true; window.clearTimeout(timer); if (!failed) status.hidden = true; });
-    tiles.on('tileerror', () => { failed = true; status.hidden = false; status.textContent = 'No se pudo cargar parte del fondo. Comprueba la conexión o las restricciones del proveedor. Los puntos de este mapa son simulados; las estadísticas reales siguen disponibles.'; });
+    tiles.on('tileerror', () => { failed = true; status.hidden = false; status.textContent = 'No se pudo cargar parte del fondo. Comprueba la conexión o las restricciones del proveedor. Los puntos de este mapa son de ejemplo; las estadísticas reales siguen disponibles.'; });
     tiles.addTo(map);
     const icon = L.divIcon({className: 'reference-dot', html: '<span aria-hidden="true"></span>', iconSize: [20, 20], iconAnchor: [10, 10]});
     CONFIG.references.forEach(reference => {
@@ -56,13 +56,13 @@
       };
       simulation.events.forEach(event => {
         L.circleMarker([event.lat, event.lon], {radius: 5, color: '#fff', weight: 1, fillColor: '#126f78', fillOpacity: 0.8})
-          .bindPopup(popup(['EVENTO SIMULADO #' + event.id, 'Zona: ' + event.zone, 'Fecha ficticia: ' + event.date, 'Hora ficticia: ' + String(event.hour).padStart(2, '0') + ':00', 'Sin relación con los 62 registros reales.']))
+          .bindPopup(popup(['EVENTO DE EJEMPLO #' + event.id, 'Zona: ' + event.zone, 'Fecha de ejemplo: ' + event.date, 'Hora de ejemplo: ' + String(event.hour).padStart(2, '0') + ':00']))
           .addTo(points);
       });
       simulation.zones.forEach(zone => {
-        const description = zone.id + ': ' + zone['riñas'] + ' eventos simulados (' + (zone['riñas'] / 445 * 100).toFixed(1) + '% del escenario). Índice del modelo: ' + zone.indice + '/100; nivel simulado: ' + zone.nivel + '. Sin relación con los 62 registros reales.';
+        const description = zone.id + ': ' + zone['riñas'] + ' eventos (' + (zone['riñas'] / 445 * 100).toFixed(1) + '% del escenario). Índice del modelo: ' + zone.indice + '/100; nivel proyectado: ' + zone.nivel + '';
         const circle = L.circle(zone.center, {radius: zone.radius, color: zone.color, weight: 2, fillColor: zone.color, fillOpacity: 0.08})
-          .bindPopup(popup(['ZONA SIMULADA', description, zone.desc])).addTo(zones);
+          .bindPopup(popup(['ZONA (PROYECCIÓN)', description, zone.desc])).addTo(zones);
         circle.on('click', () => { detail.textContent = description; selectZone(zone); });
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'button'; button.textContent = zone.id + ' · ' + zone['riñas'];
@@ -71,16 +71,16 @@
       });
       zones.addTo(map);
       points.addTo(map);
-      const overlays = {'Puntos simulados (445)': points, 'Zonas simuladas (Z1–Z10)': zones};
+      const overlays = {'Puntos de ejemplo (445)': points, 'Zonas (Z1–Z10)': zones};
       if (typeof L.heatLayer === 'function') {
         const heat = L.heatLayer(simulation.events.map(event => [event.lat, event.lon, 1]), {radius: 30, blur: 24, maxZoom: 17, max: 1, gradient: {0.2: '#2878b5', 0.4: '#40b8a4', 0.6: '#fee08b', 0.8: '#f79034', 1: '#d7191c'}}).addTo(map);
-        overlays['Calor simulado'] = heat;
+        overlays['Calor'] = heat;
       } else {
-        detail.textContent = 'No se pudo cargar la capa de calor. Los 445 puntos simulados y las zonas siguen disponibles.';
+        detail.textContent = 'No se pudo cargar la capa de calor. Los 445 puntos de ejemplo y las zonas siguen disponibles.';
       }
       L.control.layers(null, overlays, {collapsed: false}).addTo(map);
     } else {
-      detail.textContent = 'No se pudieron cargar los datos simulados. Las estadísticas de los 62 registros siguen disponibles.';
+      detail.textContent = 'No se pudieron cargar los datos de ejemplo. Las estadísticas de los 62 registros siguen disponibles.';
     }
     reset.disabled = false;
     reset.addEventListener('click', () => { map.closePopup(); map.setView(CONFIG.center, CONFIG.zoom); });
